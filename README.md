@@ -1,6 +1,6 @@
 # EcoFinder
 
-Aplikacja mobilna (Android) do lokalizacji recyklomatów. Projekt realizowany w ramach przedmiotu związanego z zarządzaniem projektami IT, z integracją z Jirą.
+Aplikacja mobilna (Android) do lokalizacji recyklomatów. s
 
 ## Opis projektu
 
@@ -40,7 +40,8 @@ Możesz też używać formy: `[INF123-1] Opis zmiany` – zależnie od konfigura
 
 1. Otwórz projekt w Android Studio.
 2. Skonfiguruj `local.properties` (ścieżka SDK) – plik jest w `.gitignore`.
-3. Zbuduj i uruchom: Run → Run 'app'.
+3. Dodaj klucz Google Maps w `local.properties`: `MAPS_API_KEY=twój_klucz_api`.
+4. Zbuduj i uruchom: Run → Run 'app'.
 
 ---
 
