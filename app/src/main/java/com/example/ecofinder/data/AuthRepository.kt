@@ -20,6 +20,7 @@ object AuthRepository {
         return code
     }
 
+    /** INF123-18: Rejestracja poprzez kod z poczty mailowej. */
     fun verifyAndRegister(code: String): Boolean {
         if (pendingCode == code) {
             isRegistered = true
