@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.LaunchedEffect
@@ -15,10 +16,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.ecofinder.data.PointsRepository
 import com.example.ecofinder.data.model.RecyclomatPoint
 import com.example.ecofinder.ui.detail.PointDetailSheet
 import com.example.ecofinder.ui.location.rememberLocationPermissionState
 import com.example.ecofinder.ui.map.MapScreen
+import com.example.ecofinder.ui.search.SearchBar
 import com.example.ecofinder.ui.theme.EcoFinderTheme
 
 class MainActivity : ComponentActivity() {
@@ -28,28 +31,42 @@ class MainActivity : ComponentActivity() {
         setContent {
             EcoFinderTheme {
                 var selectedPoint by remember { mutableStateOf<RecyclomatPoint?>(null) }
+                var searchQuery by remember { mutableStateOf("") }
+                var lastSearch by remember { mutableStateOf("") }
                 val locationPermission = rememberLocationPermissionState()
+                val points = remember(lastSearch) {
+                    if (lastSearch.isBlank()) PointsRepository.getAllPoints()
+                    else PointsRepository.getPointsByAddressQuery(lastSearch)
+                }
                 LaunchedEffect(Unit) {
                     if (!locationPermission.hasPermission) {
                         locationPermission.requestPermission()
                     }
                 }
-                Box(modifier = Modifier.fillMaxSize()) {
-                    MapScreen(
-                        isMyLocationEnabled = locationPermission.hasPermission,
-                        onPointClick = { selectedPoint = it },
-                        modifier = Modifier.fillMaxSize()
+                Column(modifier = Modifier.fillMaxSize()) {
+                    SearchBar(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        onSearch = { lastSearch = searchQuery.trim() }
                     )
-                    selectedPoint?.let { point ->
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(16.dp)
-                        ) {
-                            PointDetailSheet(
-                                point = point,
-                                onDismiss = { selectedPoint = null }
-                            )
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        MapScreen(
+                            points = points,
+                            isMyLocationEnabled = locationPermission.hasPermission,
+                            onPointClick = { selectedPoint = it },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        selectedPoint?.let { point ->
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(16.dp)
+                            ) {
+                                PointDetailSheet(
+                                    point = point,
+                                    onDismiss = { selectedPoint = null }
+                                )
+                            }
                         }
                     }
                 }
