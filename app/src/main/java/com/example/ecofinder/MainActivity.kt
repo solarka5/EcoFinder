@@ -9,14 +9,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.ecofinder.data.AuthRepository
+import com.example.ecofinder.data.FavoritesRepository
 import com.example.ecofinder.data.PointsRepository
 import com.example.ecofinder.data.model.RecyclomatPoint
 import com.example.ecofinder.ui.auth.AuthScreen
@@ -30,10 +34,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        FavoritesRepository.init(applicationContext)
         setContent {
             EcoFinderTheme {
                 var isRegistered by remember { mutableStateOf(AuthRepository.isUserRegistered()) }
                 var selectedPoint by remember { mutableStateOf<RecyclomatPoint?>(null) }
+                val favoriteIds by FavoritesRepository.favoriteIdsFlow().collectAsState(initial = emptySet())
+                val scope = rememberCoroutineScope()
                 var searchQuery by remember { mutableStateOf("") }
                 var lastSearch by remember { mutableStateOf("") }
                 val locationPermission = rememberLocationPermissionState()
@@ -77,10 +84,20 @@ class MainActivity : ComponentActivity() {
                                     .align(Alignment.BottomCenter)
                                     .padding(16.dp)
                             ) {
-                                PointDetailSheet(
-                                    point = point,
-                                    onDismiss = { selectedPoint = null }
-                                )
+                            PointDetailSheet(
+                                point = point,
+                                onDismiss = { selectedPoint = null },
+                                isFavorite = point.id in favoriteIds,
+                                onToggleFavorite = {
+                                    scope.launch {
+                                        if (point.id in favoriteIds) {
+                                            FavoritesRepository.removeFavorite(point.id)
+                                        } else {
+                                            FavoritesRepository.addFavorite(point.id)
+                                        }
+                                    }
+                                }
+                            )
                             }
                         }
                     }

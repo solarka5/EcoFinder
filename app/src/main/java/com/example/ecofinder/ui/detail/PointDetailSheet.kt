@@ -23,6 +23,8 @@ import com.example.ecofinder.data.model.RecyclomatPoint
 fun PointDetailSheet(
     point: RecyclomatPoint,
     onDismiss: () -> Unit,
+    isFavorite: Boolean = false,
+    onToggleFavorite: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -65,7 +67,14 @@ fun PointDetailSheet(
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+            Button(
+                onClick = onToggleFavorite,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (isFavorite) "Usuń z ulubionych" else "Dodaj do ulubionych")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(12.dp))
             Button(
