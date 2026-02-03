@@ -3,6 +3,13 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val localPropsFile = rootProject.file("local.properties")
+val mapsApiKey = if (localPropsFile.exists()) {
+    localPropsFile.readLines()
+        .firstOrNull { it.startsWith("MAPS_API_KEY=") }
+        ?.substringAfter("=")?.trim().orEmpty()
+} else ""
+
 android {
     namespace = "com.example.ecofinder"
     compileSdk = 35
@@ -16,13 +23,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val localProperties = java.util.Properties()
-        val localPropsFile = rootProject.file("local.properties")
-        if (localPropsFile.exists()) {
-            localProperties.load(localPropsFile.inputStream())
-        }
-        manifestPlaceholders["MAPS_API_KEY"] =
-            localProperties.getProperty("MAPS_API_KEY", "")
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
     buildTypes {
