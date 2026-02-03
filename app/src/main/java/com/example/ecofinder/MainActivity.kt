@@ -16,8 +16,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.ecofinder.data.AuthRepository
 import com.example.ecofinder.data.PointsRepository
 import com.example.ecofinder.data.model.RecyclomatPoint
+import com.example.ecofinder.ui.auth.AuthScreen
 import com.example.ecofinder.ui.detail.PointDetailSheet
 import com.example.ecofinder.ui.location.rememberLocationPermissionState
 import com.example.ecofinder.ui.map.MapScreen
@@ -30,6 +32,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             EcoFinderTheme {
+                var isRegistered by remember { mutableStateOf(AuthRepository.isUserRegistered()) }
                 var selectedPoint by remember { mutableStateOf<RecyclomatPoint?>(null) }
                 var searchQuery by remember { mutableStateOf("") }
                 var lastSearch by remember { mutableStateOf("") }
@@ -39,7 +42,9 @@ class MainActivity : ComponentActivity() {
                     else {
                         val normalized = lastSearch.replace(" ", "").trim()
                         if (normalized.all { it.isDigit() || it == '-' } && normalized.length in 5..6) {
-                            PointsRepository.getPointsByPostalCode(normalized)
+                            val code = normalized.replace("-", "")
+                            val postalCode = if (code.length == 5) "${code.take(2)}-${code.drop(2)}" else normalized
+                            PointsRepository.getPointsByPostalCode(postalCode)
                         } else {
                             PointsRepository.getPointsByAddressQuery(lastSearch)
                         }
@@ -50,6 +55,9 @@ class MainActivity : ComponentActivity() {
                         locationPermission.requestPermission()
                     }
                 }
+                if (!isRegistered) {
+                    AuthScreen(onRegistered = { isRegistered = true })
+                } else {
                 Column(modifier = Modifier.fillMaxSize()) {
                     SearchBar(
                         query = searchQuery,
@@ -76,6 +84,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                }
                 }
             }
         }
