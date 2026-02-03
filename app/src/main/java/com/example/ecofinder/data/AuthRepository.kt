@@ -12,6 +12,7 @@ object AuthRepository {
         isRegistered = value
     }
 
+    /** INF123-17: Automatyczne wysyłanie kodu weryfikacyjnego (symulacja – w produkcji integracja z backendem/e-mail). */
     fun requestVerificationCode(email: String): String {
         val code = (100000..999999).random().toString()
         pendingEmail = email
