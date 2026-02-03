@@ -36,7 +36,14 @@ class MainActivity : ComponentActivity() {
                 val locationPermission = rememberLocationPermissionState()
                 val points = remember(lastSearch) {
                     if (lastSearch.isBlank()) PointsRepository.getAllPoints()
-                    else PointsRepository.getPointsByAddressQuery(lastSearch)
+                    else {
+                        val normalized = lastSearch.replace(" ", "").trim()
+                        if (normalized.all { it.isDigit() || it == '-' } && normalized.length in 5..6) {
+                            PointsRepository.getPointsByPostalCode(normalized)
+                        } else {
+                            PointsRepository.getPointsByAddressQuery(lastSearch)
+                        }
+                    }
                 }
                 LaunchedEffect(Unit) {
                     if (!locationPermission.hasPermission) {
